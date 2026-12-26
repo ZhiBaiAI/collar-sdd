@@ -1,30 +1,41 @@
 name: collar-check
 
-# 结构与边界门禁 CI：与本地 git hooks（scripts/hooks/pre-commit）同一执行体。
-# hooks 是本地拦截，这里是仓库级兜底——未装配 hooks 的提交也跑不掉。
-
 on:
   push:
     branches: [main]
   pull_request:
 
+permissions:
+  contents: read
+
 jobs:
-  structure-gate:
-    runs-on: ubuntu-latest
+  verify:
+    strategy:
+      matrix:
+        include:
+          - os: ubuntu-latest
+            python: '3.9'
+          - os: macos-latest
+            python: '3.13'
+    runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
-      - name: 结构门禁（S0–S8）
-        run: sh scripts/collar-check.sh
-      - name: 写边界门禁（校验本次变更文件）
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+      - run: python3 -m pip install -r scripts/collar/requirements.txt
+      - run: sh scripts/collar-hooks.sh && sh scripts/collar-doctor.sh
+      - name: 检查提交区间并执行完整验证
+        env:
+          BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
         run: |
-          if [ "${{ github.event_name }}" = "pull_request" ]; then
-            sh scripts/collar-boundary.sh --range "${{ github.event.pull_request.base.sha }}...${{ github.sha }}"
-          elif [ "${{ github.event.before }}" != "0000000000000000000000000000000000000000" ] && git rev-parse --verify "${{ github.event.before }}" >/dev/null 2>&1; then
-            sh scripts/collar-boundary.sh --range "${{ github.event.before }}..${{ github.sha }}"
-          elif git rev-parse --verify HEAD~1 >/dev/null 2>&1; then
-            sh scripts/collar-boundary.sh --range "HEAD~1..HEAD"
+          if [ "$GITHUB_EVENT_NAME" = pull_request ]; then
+            sh scripts/collar-verify.sh release --range "$BASE...$GITHUB_SHA"
+          elif [ "$BASE" = 0000000000000000000000000000000000000000 ]; then
+            sh scripts/collar-verify.sh release --all
           else
-            sh scripts/collar-boundary.sh
+            sh scripts/collar-verify.sh release --range "$BASE..$GITHUB_SHA"
           fi

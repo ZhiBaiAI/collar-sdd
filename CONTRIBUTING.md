@@ -1,27 +1,13 @@
-# Contributing
+# 参与贡献
 
-本仓库自身按 Collar SDD 纪律运转——先读 [AGENTS.md](AGENTS.md)。
+先读 [AGENTS.md](AGENTS.md) 和[分级规则](docs/runbook/commit-gate.md)。运行环境需要 Git、POSIX sh、Python 3.9 以上和 PyYAML 6。
 
-## 上手
-
-```bash
-git clone <repo> && cd collar-sdd
-sh scripts/collar-hooks.sh   # 装配 git hooks（pre-commit / commit-msg / post-commit / pre-push）
+```sh
+python3 -m pip install -r scripts/collar/requirements.txt
+sh scripts/collar-hooks.sh
+sh scripts/collar-doctor.sh
+sh scripts/collar-verify.sh fast
+sh scripts/collar-verify.sh release
 ```
 
-## 提交纪律（分级提交关卡）
-
-- **所有提交**：`commit-msg` 首行遵守 `<类型>(<范围>): <说明>`；`pre-commit` 自动跑 `sh scripts/collar-check.sh` 与 `sh scripts/collar-boundary.sh`（CI 复核）。
-- **Minor 小改**：门禁全绿即可提交，免写额外文档。
-- **Standard / Major 改动**：按 [docs/runbook/commit-gate.md](docs/runbook/commit-gate.md) 完成 Spec 差异确认或 ADR 沉淀；模板版本演进记录在根目录 [CHANGELOG.md](CHANGELOG.md)。
-
-## 改动入口
-
-| 要改什么 | 去哪 |
-|---|---|
-| 变更流程 / spec 模板 / 收敛 | `docs/specs/` + `scripts/collar-converge.sh` |
-| 门禁与写边界 | `scripts/collar-check.sh` + `scripts/collar-boundary.sh` + `collar.yaml` |
-| 技能行为 | `skills/collar-*/SKILL.md`（结构约定见 `skills/README.md`） |
-| git hooks | `scripts/hooks/` + `scripts/collar-hooks.sh` |
-
-改脚本后请在临时副本里自测（`cp -r . /tmp/x`），脚本只依赖 POSIX sh + grep/find/sed/awk——**不许引入语言运行时依赖**，且需同时兼容 macOS (BSD) 与 Linux (GNU)。
+安装资产由 [files.txt](scripts/collar/files.txt) 逐文件声明。新增受管内容时同时验证默认安装与完整安装。可能改变文件的回归场景在 tests/ 的临时 Git 仓库中执行。检查项目定制、未跟踪文件、软链和重试行为。仅记录已验证的结果。

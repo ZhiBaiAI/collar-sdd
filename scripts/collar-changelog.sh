@@ -33,7 +33,8 @@ while [ $# -gt 0 ]; do
       shift 2
       ;;
     --limit)
-      LIMIT="${2:-30}"
+      LIMIT="${2:-}"
+      case "$LIMIT" in ""|*[!0-9]*) exit 2 ;; esac
       shift 2
       ;;
     -*)
@@ -48,11 +49,11 @@ while [ $# -gt 0 ]; do
 done
 
 if [ -n "$SINCE" ]; then
-  LOGS=$(git log --since="$SINCE" --pretty=format:'%ad|%h|%an|%s' --date=short 2>/dev/null || true)
+  LOGS=$(git log --since="$SINCE" --pretty=format:'%ad|%h|%an|%s' --date=short ) || exit 1
 elif [ -n "$RANGE" ]; then
-  LOGS=$(git log "$RANGE" --pretty=format:'%ad|%h|%an|%s' --date=short 2>/dev/null || true)
+  LOGS=$(git log "$RANGE" --pretty=format:'%ad|%h|%an|%s' --date=short ) || exit 1
 else
-  LOGS=$(git log -n "$LIMIT" --pretty=format:'%ad|%h|%an|%s' --date=short 2>/dev/null || true)
+  LOGS=$(git log -n "$LIMIT" --pretty=format:'%ad|%h|%an|%s' --date=short ) || exit 1
 fi
 
 if [ -z "$LOGS" ]; then

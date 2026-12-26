@@ -1,0 +1,20 @@
+project: ⟨项目名⟩
+boundary:
+  allow_write:
+    - AGENTS.md
+    - collar.yaml
+    - .collar-lock.json
+    - .agents/skills/collar-*/**
+    - docs/**
+    - scripts/collar-*.sh
+    - scripts/collar/**
+    - scripts/hooks/**
+    - src/**
+    - tests/**
+  deny_write: []
+  env_examples: []
+anchors: []
+validation:
+  fast: []
+  commit: []
+  release: []
