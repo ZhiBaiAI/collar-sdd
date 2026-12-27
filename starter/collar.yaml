@@ -1,0 +1,15 @@
+project: ⟨项目名⟩
+boundary:
+  allow_write:
+    - AGENTS.md
+    - collar.yaml
+    - .collar-lock.json
+    - .agents/skills/collar-*/**
+    - docs/**
+    - src/**
+    - tests/**
+  deny_write: []
+  env_examples: []
+# 验证命令可标记 kind 为 check（默认）、test 或 acceptance，见 docs/runbook/testing.md。
+validation:
+  fast: []

@@ -1,4 +1,5 @@
-# 模板占位：按项目技术栈补充
+/collar
+/collar.exe
 .DS_Store
 *.log
 .env

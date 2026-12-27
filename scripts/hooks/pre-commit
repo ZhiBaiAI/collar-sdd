@@ -1,4 +1,2 @@
 #!/bin/sh
-set -eu
-cd "$(dirname "$0")/../.."
-exec sh scripts/collar-verify.sh commit
+exec go run ./cmd/collar hook pre-commit

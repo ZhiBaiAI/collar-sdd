@@ -8,40 +8,43 @@ boundary:
     - LICENSE
     - VERSION
     - .gitignore
+    - .gitattributes
     - .github/**
     - .agents/skills/**
     - collar.yaml
     - docs/**
-    - scripts/**
-    - tests/**
+    - "*.go"
+    - go.mod
+    - go.sum
+    - cmd/**
+    - templates.txt
+    - starter/**
+    - scripts/hooks/**
     - examples/**
     - extensions/**
   deny_write: []
   env_examples: []
-anchors: []
 validation:
   fast:
-    - name: 项目安装与升级
-      paths: [scripts/collar/install.py, scripts/collar/files.txt, scripts/collar/starter/**,
-              scripts/collar/common.py, scripts/collar/cli.py, scripts/collar-*.sh, scripts/hooks/**,
-              extensions/**, .agents/**, tests/test_install.py, tests/project.py, collar.yaml]
-      cmd: python3 -B -m unittest discover -s tests -p test_install.py
-    - name: 规格与并行变更
-      paths: [scripts/collar/specs.py, scripts/collar/common.py, scripts/collar/cli.py, scripts/collar-*.sh,
-              docs/specs/**, examples/retry/**, tests/test_specs.py, tests/project.py, collar.yaml]
-      cmd: python3 -B -m unittest discover -s tests -p test_specs.py
-    - name: 写入边界与分级验证
-      paths: [scripts/collar/gates.py, scripts/collar/common.py, scripts/collar/cli.py, scripts/collar-*.sh,
-              scripts/hooks/**, tests/test_gates.py, tests/project.py, collar.yaml]
-      cmd: python3 -B -m unittest discover -s tests -p test_gates.py
-    - name: 安装清单与文档
-      cmd: python3 -B tests/check_distribution.py
+    - name: 关联回归
+      paths: ["*.go", cmd/**, go.mod, go.sum, VERSION, templates.txt, starter/**, scripts/hooks/**,
+              extensions/**, examples/**, .agents/**, docs/**, collar.yaml]
+      kind: test
+      cmd: go test -count=1 -skip TestAcceptance ./...
+    - name: 订单小计业务验收
+      paths: ["*.go", cmd/**, go.mod, go.sum, starter/**, templates.txt, collar.yaml]
+      kind: acceptance
+      cmd: go test -count=1 -run TestAcceptance .
   commit:
-    - name: 模板回归
-      paths: [scripts/**, tests/**, collar.yaml, extensions/**, examples/**, .agents/**]
-      cmd: python3 -B -m unittest discover -s tests
+    - name: 变更回归
+      kind: test
+      cmd: go test -count=1 ./...
   release:
+    - name: 静态检查
+      cmd: go vet ./...
     - name: 完整回归
-      cmd: python3 -B -m unittest discover -s tests -v
-    - name: 文档与安装清单
-      cmd: python3 -B tests/check_distribution.py
+      kind: test
+      cmd: go test -count=1 -skip TestAcceptance ./...
+    - name: 安装后识别业务错误与恢复
+      kind: acceptance
+      cmd: go test -count=1 -run TestAcceptance -v .

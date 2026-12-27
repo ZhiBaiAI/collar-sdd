@@ -1,4 +1,0 @@
-#!/bin/sh
-case "$(git log -1 --pretty=%s)" in
-  *"!:"*|*BREAKING*) echo "破坏性变更请在项目发布记录中说明迁移方式" ;;
-esac
